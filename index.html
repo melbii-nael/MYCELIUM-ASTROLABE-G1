@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100d2b">
+  <title>Mycelium Astrolabe</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="wordmark" href="#" aria-label="Mycelium Astrolabe home">
+        <span class="brand-mark">✦</span>
+        <span>MYCELIUM <b>ASTROLABE</b></span>
+      </a>
+      <div class="top-note"><span class="status-dot"></span> A fungal forest adventure</div>
+    </header>
+
+    <section class="game-frame" aria-label="Mycelium Astrolabe game">
+      <canvas id="game-canvas" aria-label="Astrolabe puzzle game"></canvas>
+
+      <section id="screen-welcome" class="screen welcome-screen">
+        <div class="welcome-copy">
+          <div class="eyebrow"><span>✧</span> A journey beneath the roots <span>✧</span></div>
+          <h1>Mycelium<br><em>Astrolabe</em></h1>
+          <p>Wake the star paths hidden in the heart of an ancient fungal forest.</p>
+          <button class="primary-button" id="start-button">Begin your journey <span>→</span></button>
+          <div class="welcome-foot"><span>✦</span> Five realms · one sky beneath the earth</div>
+        </div>
+        <div class="welcome-art" aria-hidden="true">
+          <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+          <div class="art-star">✦</div><div class="art-cap cap-one"></div><div class="art-cap cap-two"></div>
+          <div class="art-stem"></div><div class="art-root"></div>
+        </div>
+      </section>
+
+      <section id="screen-instructions" class="screen menu-screen hidden">
+        <div class="menu-card instructions-card">
+          <div class="eyebrow">YOUR FIELD GUIDE</div>
+          <h2>Read the star map</h2>
+          <p class="menu-intro">The forest remembers the sky. Help it find its way back.</p>
+          <div class="guide-grid">
+            <div class="guide-item"><span class="guide-icon">◉</span><div><b>Turn the rings</b><small>Select a ring, then use ← / → or the turn buttons. Match its glowing notch to the gold star.</small></div></div>
+            <div class="guide-item"><span class="guide-icon">⌁</span><div><b>Wake the roots</b><small>Click a root switch to toggle it. Every root must match the path shown in your field notes.</small></div></div>
+            <div class="guide-item"><span class="guide-icon">✦</span><div><b>Trace the constellation</b><small>When the rings and roots are ready, choose Check alignment. Find the next star before time runs out.</small></div></div>
+          </div>
+          <div class="guide-controls"><span><kbd>↑</kbd><kbd>↓</kbd> select ring</span><span><kbd>←</kbd><kbd>→</kbd> rotate</span><span><kbd>Space</kbd> toggle root</span><span><kbd>P</kbd> pause · <kbd>R</kbd> restart</span></div>
+          <button class="primary-button" id="to-levels-button">Choose a realm <span>→</span></button>
+        </div>
+      </section>
+
+      <section id="screen-levels" class="screen menu-screen hidden">
+        <div class="menu-card levels-card">
+          <div class="eyebrow">CHOOSE YOUR DESTINATION</div>
+          <h2>The five realms</h2>
+          <p class="menu-intro">Each star you restore opens a deeper path into the forest.</p>
+          <div id="level-list" class="level-list"></div>
+          <button class="text-button" id="back-instructions-button">← Field guide</button>
+        </div>
+      </section>
+
+      <section id="screen-game" class="screen game-screen hidden">
+        <div class="game-hud">
+          <div class="hud-level"><span class="eyebrow">CURRENT REALM</span><strong id="hud-level-name"></strong><small id="hud-puzzle-name"></small></div>
+          <div class="hud-stat"><span>TIME</span><strong id="hud-timer">∞</strong></div>
+          <div class="hud-stat"><span>SCORE</span><strong id="hud-score">0000</strong></div>
+          <div class="hud-stat progress-stat"><span>STAR PATH</span><strong id="hud-progress">1 / 1</strong></div>
+          <div class="hud-actions">
+            <button class="icon-button" id="pause-button" aria-label="Pause game" title="Pause (P)">Ⅱ</button>
+            <button class="icon-button" id="sound-button" aria-label="Turn sound off" title="Sound on/off">♫</button>
+            <button class="icon-button" id="restart-button" aria-label="Restart level" title="Restart (R)">↻</button>
+            <button class="icon-button exit-button" id="levels-button" aria-label="Return to level selection" title="Level selection">⌂</button>
+          </div>
+        </div>
+        <div class="canvas-hint">
+          <span id="hint-text">Select a ring and match its notch to the star.</span>
+          <span id="emp-status" class="emp-status"></span>
+        </div>
+        <div class="game-controls">
+          <div class="ring-control"><button class="round-button" id="turn-left" aria-label="Turn selected ring left">←</button><span>TURN RING</span><button class="round-button" id="turn-right" aria-label="Turn selected ring right">→</button></div>
+          <div class="root-control"><span id="selected-root-label">ROOT 1</span><button class="secondary-button" id="toggle-root-button">Toggle root <kbd>Space</kbd></button></div>
+          <button class="primary-button check-button" id="check-button">Check alignment <span>✦</span></button>
+        </div>
+        <div id="pause-overlay" class="pause-overlay hidden"><div class="pause-card"><span class="eyebrow">THE FOREST IS RESTING</span><h2>Paused</h2><p>Your timer is safely held.</p><button class="primary-button" id="resume-button">Continue journey <span>→</span></button></div></div>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <section id="screen-complete" class="screen menu-screen hidden">
+        <div class="menu-card result-card">
+          <div class="result-star">✦</div><div class="eyebrow">CONSTELLATION RESTORED</div>
+          <h2 id="complete-title">A path awakens</h2><p id="complete-message" class="menu-intro"></p>
+          <div class="result-score"><span>REALM SCORE</span><strong id="complete-score"></strong><span id="complete-stars" class="result-rating"></span></div>
+          <div class="result-actions"><button class="primary-button" id="next-level-button">Continue <span>→</span></button><button class="secondary-button" id="complete-levels-button">Realm map</button></div>
+        </div>
+      </section>
+
+      <section id="screen-gameover" class="screen menu-screen hidden">
+        <div class="menu-card result-card">
+          <div class="result-star dim-star">☾</div><div class="eyebrow">THE NIGHT DEEPENS</div>
+          <h2 id="gameover-title">The path has gone quiet</h2><p id="gameover-message" class="menu-intro"></p>
+          <div class="result-actions"><button class="primary-button" id="retry-button">Try again <span>↻</span></button><button class="secondary-button" id="gameover-levels-button">Realm map</button></div>
+        </div>
+      </section>
+
+      <section id="screen-victory" class="screen menu-screen hidden">
+        <div class="menu-card result-card victory-card">
+          <div class="result-star">✧</div><div class="eyebrow">THE FOREST REMEMBERS</div>
+          <h2>Dawn, at last.</h2><p class="menu-intro">You have restored every star path. Beneath the roots, the whole forest glows again.</p>
+          <div class="result-score"><span>YOUR FINAL SCORE</span><strong id="victory-score"></strong><span class="result-rating">✦ ✦ ✦ ✦ ✦</span></div>
+          <div class="result-actions"><button class="primary-button" id="victory-replay-button">Play again <span>↻</span></button><button class="secondary-button" id="victory-levels-button">Realm map</button></div>
+        </div>
+      </section>
+    </section>
+    <footer class="page-footer"><span>✧</span> Follow the light. Trust the mycelium. <span>✧</span></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
